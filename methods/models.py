@@ -1149,9 +1149,9 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
         K_a = par_dict['K_a'] # ACTH receptor half-saturation constant
         K_f = par_dict['K_f'] # Cortisol receptor half-saturation constant
         K_mfB = par_dict['K_mfB'] # Cortisol conc. when F->E reaction rate is half V_f_b in BP
-        K_meB = par_dict['K_meB'] # Cortisone conc. when E->F reaction rate is half V_e_b in BP
+        K_meB = par_dict['rK_meB']*K_mfB # Cortisone conc. when E->F reaction rate is half V_e_b in BP
         K_mfI = par_dict['K_mfI'] # Cortisol conc. when F->E reaction rate is half V_f_i in ISF (new param)
-        K_meI = par_dict['K_meI'] # Cortisone conc. when E->F reaction rate is half V_e_i in ISF (new param)
+        K_meI = par_dict['rK_meI']*K_mfI # Cortisone conc. when E->F reaction rate is half V_e_i in ISF (new param)
         k_Fon = par_dict['k_Fon'] # F protein on-binding rate
         k_Foff = par_dict['k_Fd']*k_Fon # F protein off-binding rate
         k_Eon = par_dict['k_Eon'] # E protein on-binding rate
