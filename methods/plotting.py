@@ -297,23 +297,54 @@ def plot_model_trajectories_ABC(dde_model, times, pars_accept, pars_reject, m_n,
                 ax3.plot(times, res.T[6], color='grey', alpha=0.05, linestyle = '--')
                 ax4.plot(times, res.T[0], color='grey', alpha=0.05)
         n = 0
+        F_tot_all = []
+        E_tot_all = []
+        ACTH_all = []
         for par_i in pars_accept:
             res = dde_model.simulate(list(par_i), times, fitting=False, reject=False, data_max_time=data_max_time)
             F_tot = res.T[1]+res.T[3]
             E_tot = res.T[2]+res.T[4]
             if n == 0:
-                ax1.plot(times, F_tot, label='Total Cortisol', color='#E83151', alpha=0.1)
-                ax2.plot(times, E_tot, label='Total Cortisone', color='#6461A0', alpha=0.1)
-                ax3.plot(times, res.T[5], label='Free Cortisol', color='#E83151', alpha=0.1)
-                ax3.plot(times, res.T[6], label='Free Cortisone', color='#6461A0', alpha=0.1)
+                ax1.plot(times, F_tot, label='Total Cortisol', color='#E83151', alpha=0.05)
+                ax2.plot(times, E_tot, label='Total Cortisone', color='#6461A0', alpha=0.05)
+                ax3.plot(times, res.T[5], label='Free Cortisol', color='#E83151', alpha=0.05)
+                ax3.plot(times, res.T[6], label='Free Cortisone', color='#6461A0', alpha=0.05)
                 ax4.plot(times, res.T[0], label='ACTH', color='#FB8B24', alpha=0.1)
                 n+=1
             else:
-                ax1.plot(times, F_tot, color='#E83151', alpha=0.1)
-                ax2.plot(times, E_tot, color='#6461A0', alpha=0.1)
-                ax3.plot(times, res.T[5], color='#E83151', alpha=0.1)
-                ax3.plot(times, res.T[6], color='#6461A0', alpha=0.1)
-                ax4.plot(times, res.T[0], color='#FB8B24', alpha=0.1)
+                ax1.plot(times, F_tot, color='#E83151', alpha=0.05)
+                ax2.plot(times, E_tot, color='#6461A0', alpha=0.05)
+                ax3.plot(times, res.T[5], color='#E83151', alpha=0.05)
+                ax3.plot(times, res.T[6], color='#6461A0', alpha=0.05)
+                ax4.plot(times, res.T[0], color='#FB8B24', alpha=0.05)
+            F_tot_all.append(F_tot)
+            E_tot_all.append(E_tot)
+            ACTH_all.append(res.T[0])
+        mean_F_tot = np.mean(F_tot_all, axis=0)
+        mean_E_tot = np.mean(E_tot_all, axis=0)
+        mean_ACTH = np.mean(ACTH_all, axis=0)
+        min_diff = np.inf 
+        weight_E_tot = np.mean(mean_F_tot)/np.mean(mean_E_tot)
+        weight_ACTH = np.mean(mean_F_tot)/np.mean(mean_ACTH)
+        for i in range(len(F_tot_all)):
+            diff = np.sum(np.abs(F_tot_all[i]-mean_F_tot))+np.sum(np.abs(E_tot_all[i]-mean_E_tot))*weight_E_tot+np.sum(np.abs(ACTH_all[i]-mean_ACTH))*weight_ACTH
+            if diff < min_diff:
+                min_diff = diff
+                closest_F_tot = F_tot_all[i]
+                closest_E_tot = E_tot_all[i]
+                closest_ACTH = ACTH_all[i]
+        ax1.plot(times, mean_F_tot, label='Mean Total Cortisol', color='#E83151', alpha=0.8)
+        ax1.plot(times, closest_F_tot, label='Representative median', color='#E83151', alpha=0.8, linestyle=':')
+        ax1.plot(times, np.quantile(F_tot_all, 0.025, axis=0), label='95% CI', color='#E83151', alpha=0.4, linestyle='--')
+        ax1.plot(times, np.quantile(F_tot_all, 0.975, axis=0), color='#E83151', alpha=0.4, linestyle='--')
+        ax2.plot(times, mean_E_tot, label='Mean Total Cortisone', color='#6461A0', alpha=0.8)
+        ax2.plot(times, closest_E_tot, label='Representative median', color='#6461A0', alpha=0.8, linestyle=':')
+        ax2.plot(times, np.quantile(E_tot_all, 0.025, axis=0), label='95% CI', color='#6461A0', alpha=0.4, linestyle='--')
+        ax2.plot(times, np.quantile(E_tot_all, 0.975, axis=0), color='#6461A0', alpha=0.4, linestyle='--')
+        ax4.plot(times, mean_ACTH, label='Mean ACTH', color='#FB8B24', alpha=0.8)
+        ax4.plot(times, closest_ACTH, label='Representative median', color='#FB8B24', alpha=0.8, linestyle=':')
+        ax4.plot(times, np.quantile(ACTH_all, 0.025, axis=0), label='95% CI', color='#FB8B24', alpha=0.4, linestyle='--')
+        ax4.plot(times, np.quantile(ACTH_all, 0.975, axis=0), color='#FB8B24', alpha=0.4, linestyle='--')
         ax2.set_ylabel('nmol/L')
         ax3.set_ylabel('nmol/L')
         ax4.set_ylabel('pmol/L')

@@ -26,10 +26,10 @@ function solve_dde_fast(prob, new_p, lags, alg, reltol, abstol, first_saved_idx,
         model_max_time = (model_max_idx-1)*step
         diff_idx = Int((model_max_time - data_max_time)/step)
         if diff_idx > 0
-            return permutedims(Array(sol[:, (first_saved_idx-diff_idx):(end-diff_idx)])), diff_idx
+            diff_idx_temp = Int(diff_idx - (day_len/step))
+            return permutedims(Array(sol[:, (first_saved_idx+diff_idx_temp):(end+diff_idx_temp)])), diff_idx
         else
-            diff_idx = Int(diff_idx + (day_len/step))
-            return permutedims(Array(sol[:, (first_saved_idx-diff_idx):(end-diff_idx)])), diff_idx
+            return permutedims(Array(sol[:, (first_saved_idx+diff_idx):(end+diff_idx)])), diff_idx
         end
     end
 end
