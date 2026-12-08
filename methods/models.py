@@ -1210,22 +1210,19 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
             result = filtered_output
 
         if (self.reject == True) and (reject == True):
-            # Calculate CRH values at max/min times for the day (using derivative of CRH function)
-            t_maxmin = [t_s+(day_len*(k*np.pi-sigma*((-1)**k)))/(2*np.pi) for k in [1,2]]
-            crh = [self.crh(t, t_s=t_s, lambda_a=lambda_a, lambda_s=lambda_s, sigma=sigma) for t in t_maxmin]
             if fitting:
                 prop_day = (times[-1]-times[0])/day_len
                 if fail_flags:
-                    return self.reject_parameter_combination(result, prop_day, times=times, crh=crh, fail_flags=fail_flags)
+                    return self.reject_parameter_combination(result, prop_day, times=times, fail_flags=fail_flags)
                 else:
-                    if (self.reject_parameter_combination(result, prop_day, times=times, crh=crh)):
+                    if (self.reject_parameter_combination(result, prop_day, times=times)):
                         return np.full((len(result), np.shape(result)[1]), 5000)
             else:
                 prop_day = 1
                 if fail_flags:
-                    return self.reject_parameter_combination(result, prop_day, times=self.times_fitting, crh=crh, fail_flags=fail_flags)
+                    return self.reject_parameter_combination(result, prop_day, times=self.times_fitting, fail_flags=fail_flags)
                 else:
-                    if (self.reject_parameter_combination(result, prop_day, times=self.times_fitting, crh=crh)):
+                    if (self.reject_parameter_combination(result, prop_day, times=self.times_fitting)):
                         return np.full((len(result), np.shape(result)[1]), 5000)
         return result
 
@@ -1258,7 +1255,7 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
     # Or if the ratio of free cortisone to total cortisone exceeds 0.4
     # Or if the min time between peaks is less than 1hr
     # Or if the max time between peaks is more than 8hrs
-    def reject_parameter_combination(self, result, prop_day, times, crh, fail_flags=False):
+    def reject_parameter_combination(self, result, prop_day, times, fail_flags=False):
         lower_bound, upper_bound = self.signal_range
         total_CORT = result[:, 1]+result[:, 3]
         total_cortisone = result[:, 2]+result[:, 4]
@@ -1267,7 +1264,6 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
         signals_cortisone, _ = scipy_signal.find_peaks(total_cortisone)
         signal_times_CORT = times[signals_CORT]
         signal_times_cortisone = times[signals_cortisone]
-        max_crh=max(crh)
         CORT_ratio = result[:, 1]/total_CORT
         cortisone_ratio = result[:, 2]/total_cortisone
         CORT_ratio_max = CORT_ratio.max()
@@ -1317,8 +1313,6 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
                 fail_flags_dict['cortisone_max'] = True
             if max(result[:, 0]) > 50:
                 fail_flags_dict['ACTH_max'] = True
-            if max_crh > 200:
-                fail_flags_dict['max_CRH'] = True
             return fail_flags_dict
         if not (low_bound <= len(signals_CORT) <= upp_bound):
             return True
@@ -1329,8 +1323,6 @@ class HPAModelFEInterBothCBGAlbBloodISF(pints.ForwardModel):
         elif CORT_ratio_max > 0.1 or CORT_ratio_min < 0.02 or cortisone_ratio_max > 0.25 or cortisone_ratio_min < 0.1:
             return True
         elif min(period_CORT) < 60 or max(period_CORT) > 480 or min(period_cortisone) < 60 or max(period_cortisone) > 480:
-            return True
-        elif max_crh > 200:
             return True
         return False
 
