@@ -22,10 +22,10 @@ parser.add_argument('-w', '--warmup', type = int, default=5, help='No. of days o
 parser.add_argument('-s', '--step', type=float, default=1, help='Step size for dde solver (must be sufficiently small for convergence)')
 parser.add_argument('-o', '--outdir', type=str, help='Directory for plotting output')
 parser.add_argument('-f', '--fixed', type=str, nargs='*', help='Parameters to fix (i.e. not fit)')
-parser.add_argument('-t', '--thresh', type = float, default=2000, help='Objective threshold for ABC filter')
+parser.add_argument('-t', '--thresh', type = float, default=5, help='Objective (%) threshold for ABC filter')
 args = parser.parse_args()
 
-def process_ABC(m_n, d_n, warmup, step, outdir, fixed, thresh, days_to_keep=1):
+def process_ABC(m_n, d_n, warmup, step, outdir, fixed, thresh_p, days_to_keep=1):
     # Get config file
     init_pars_file = f'configs/{model_dict[m_n]}/test_parameters.json'
 
@@ -74,6 +74,9 @@ def process_ABC(m_n, d_n, warmup, step, outdir, fixed, thresh, days_to_keep=1):
     dde_model = model(parameters=init_pars, fixed_pars=fixed_pars, init_conds=ics, times=times, num_days=num_days, days_to_keep=days_to_keep, step=step)
 
     df = pd.read_csv("output/" + outdir + f"/{model_dict[m_n]}/pars" + f"/all_pars_model{m_n}_dataID{d_n}.csv")
+    objs = df['Obj'].values
+    # get the threshold value corresponding to lowest 5% of objective values
+    thresh = np.percentile(objs, thresh_p)
     df_thresh = df[df.Obj<=thresh]
     pars_accept = []
     for _, row in df_thresh.iterrows():
@@ -92,7 +95,7 @@ def process_ABC(m_n, d_n, warmup, step, outdir, fixed, thresh, days_to_keep=1):
             else:
                 hist_file = f"hist_{param_name}_model{m_n}_dataID{d_n}.png"
 
-            plotting.plot_parameter_histograms(param_values, param_name, hist_file, thresh, m_n)
+            plotting.plot_parameter_histograms(param_values, param_name, hist_file, thresh_p, m_n)
             print(f"Saved histogram for '{param_name}' to: {hist_file}")
 
         df = pd.DataFrame(pars_accept, columns=init_pars.keys())

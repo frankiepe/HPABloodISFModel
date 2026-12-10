@@ -305,18 +305,18 @@ def plot_model_trajectories_ABC(dde_model, times, pars_accept, pars_reject, m_n,
             F_tot = res.T[1]+res.T[3]
             E_tot = res.T[2]+res.T[4]
             if n == 0:
-                ax1.plot(times, F_tot, label='Total Cortisol', color='#E83151', alpha=0.05)
-                ax2.plot(times, E_tot, label='Total Cortisone', color='#6461A0', alpha=0.05)
-                ax3.plot(times, res.T[5], label='Free Cortisol', color='#E83151', alpha=0.05)
-                ax3.plot(times, res.T[6], label='Free Cortisone', color='#6461A0', alpha=0.05)
-                ax4.plot(times, res.T[0], label='ACTH', color='#FB8B24', alpha=0.1)
+                ax1.plot(times, F_tot, label='Total Cortisol', color='#E83151', alpha=0.02, linewidth = 0.2)
+                ax2.plot(times, E_tot, label='Total Cortisone', color='#6461A0', alpha=0.02, linewidth = 0.2)
+                ax3.plot(times, res.T[5], label='Free Cortisol', color='#E83151', alpha=0.02, linewidth = 0.2)
+                ax3.plot(times, res.T[6], label='Free Cortisone', color='#6461A0', alpha=0.02, linewidth = 0.2)
+                ax4.plot(times, res.T[0], label='ACTH', color='#FB8B24', alpha=0.2, linewidth = 0.2)
                 n+=1
             else:
-                ax1.plot(times, F_tot, color='#E83151', alpha=0.05)
-                ax2.plot(times, E_tot, color='#6461A0', alpha=0.05)
-                ax3.plot(times, res.T[5], color='#E83151', alpha=0.05)
-                ax3.plot(times, res.T[6], color='#6461A0', alpha=0.05)
-                ax4.plot(times, res.T[0], color='#FB8B24', alpha=0.05)
+                ax1.plot(times, F_tot, color='#E83151', alpha=0.02, linewidth = 0.2)
+                ax2.plot(times, E_tot, color='#6461A0', alpha=0.02, linewidth = 0.2)
+                ax3.plot(times, res.T[5], color='#E83151', alpha=0.02, linewidth = 0.2)
+                ax3.plot(times, res.T[6], color='#6461A0', alpha=0.02, linewidth = 0.2)
+                ax4.plot(times, res.T[0], color='#FB8B24', alpha=0.02, linewidth = 0.2)
             F_tot_all.append(F_tot)
             E_tot_all.append(E_tot)
             ACTH_all.append(res.T[0])
@@ -354,6 +354,9 @@ def plot_model_trajectories_ABC(dde_model, times, pars_accept, pars_reject, m_n,
         ax2.set_title('Cortisone in Blood Plasma')
         ax3.set_title('Cortisol and Cortisone in ISF')
         ax4.set_title('ACTH in Blood Plasma')
+        ax1.set_ylim(bottom=0, top=1.2*np.max(np.quantile(F_tot_all, 0.975, axis=0)))
+        ax2.set_ylim(bottom=0, top=1.2*np.max(np.quantile(E_tot_all, 0.975, axis=0)))
+        ax4.set_ylim(bottom=0, top=1.2*np.max(np.quantile(ACTH_all, 0.975, axis=0)))
     ax1.set_ylabel('nmol/L')
     
     print(f"Plotting data for individual #{d_n}...")
@@ -373,6 +376,7 @@ def plot_model_trajectories_ABC(dde_model, times, pars_accept, pars_reject, m_n,
             ax3.plot(timesISF, mCORT, label='Free Cortisol data', color='#E83151', marker='o', alpha=0.8)
             ax3.plot(timesISF, mCortisone, label='Free Cortisone data', color='#6461A0', marker='o', alpha=0.8)
             ax4.plot(timesBP, ACTH, label='ACTH data', color='#FB8B24', marker='o')
+            ax3.set_ylim(bottom=0, top=1.2*np.max([np.max(mCORT), np.max(mCortisone)]))
     for ax in axes:
         ax.set_xlim(list(times)[0], list(times)[-1])
         for i in range(days_to_keep):

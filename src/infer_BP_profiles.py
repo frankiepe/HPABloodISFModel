@@ -51,22 +51,21 @@ def run_inference(m_n, d_n, num_inds, nreps, outdir, step, warmup, abcreps, rsee
     # Get the best-fitting parameters for each dataset
     best_pars = []
     for i in range(1, num_inds+1):
-        if i not in [2,5]:
-            min_obj = 1e9
-            for j in range(1, nreps+1):
-                pars_file = f"output/fit_models/{model_dict[m_n]}/fits/fit_dataid{i}_seed{j}.json"
-                try:
-                    # Load config
-                    with open(pars_file, 'r') as f:
-                        config = json.load(f)
-                    score = config.get('score', {})
-                    if score < min_obj:
-                        pars = config.get('parameters', {})
-                        min_obj = score
-                except FileNotFoundError:
-                    print(f"File not found: {pars_file}")
-                    continue
-            best_pars.append(pars)
+        min_obj = 1e9
+        for j in range(1, nreps+1):
+            pars_file = f"output/fit_models/{model_dict[m_n]}/fits/fit_dataid{i}_seed{j}.json"
+            try:
+                # Load config
+                with open(pars_file, 'r') as f:
+                    config = json.load(f)
+                score = config.get('score', {})
+                if score < min_obj:
+                    pars = config.get('parameters', {})
+                    min_obj = score
+            except FileNotFoundError:
+                print(f"File not found: {pars_file}")
+                continue
+        best_pars.append(pars)
     fitted_pars = pars.keys()
     df = pd.DataFrame(best_pars, columns=fitted_pars)
 
@@ -203,7 +202,7 @@ def run_inference(m_n, d_n, num_inds, nreps, outdir, step, warmup, abcreps, rsee
         obj_i = f(p)
         # Only accept if the simulation passed constraints (i.e. obj_i < 1e6)
         if obj_i < 1e6:
-            if i % 500 == 0:
+            if i % 1000 == 0:
                 print(f"Iteration {i}")
             pars_all[i] = p
             objs[i] = obj_i
